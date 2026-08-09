@@ -287,7 +287,7 @@ def main():
         os.path.dirname(__file__), "..", "exports", "reports"
     )
     os.makedirs(reports_dir, exist_ok=True)
-    with open(os.path.join(reports_dir, "manager_intel_cards.md"), "w") as f:
+    with open(os.path.join(reports_dir, "manager_intel_cards.md"), "w", encoding="utf-8") as f:
         f.write(cards)
     print(f"  -> manager_intel_cards.md ({len(profiles)} managers profiled)")
 

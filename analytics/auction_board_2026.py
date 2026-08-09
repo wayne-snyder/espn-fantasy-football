@@ -296,7 +296,7 @@ def main():
     print(f"  -> auction_board_2026.json ({len(players)} players)")
 
     narrative = build_narrative(players)
-    with open(os.path.join(reports_dir, "tier_targets_2026.md"), "w") as f:
+    with open(os.path.join(reports_dir, "tier_targets_2026.md"), "w", encoding="utf-8") as f:
         f.write(narrative)
     print(f"  -> tier_targets_2026.md")
 

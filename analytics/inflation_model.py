@@ -233,7 +233,7 @@ def main():
         os.path.dirname(__file__), "..", "exports", "reports"
     )
     os.makedirs(reports_dir, exist_ok=True)
-    with open(os.path.join(reports_dir, "inflation_summary.md"), "w") as f:
+    with open(os.path.join(reports_dir, "inflation_summary.md"), "w", encoding="utf-8") as f:
         f.write(narrative)
     print(f"  -> inflation_summary.md")
 
