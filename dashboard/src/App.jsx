@@ -1093,6 +1093,7 @@ export default function FoozeballDashboard() {
       minHeight: "100vh",
       color: "#e2e8f0",
       fontSize: 13,
+      zoom: 1.25,
     },
     header: {
       background: "linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%)",
