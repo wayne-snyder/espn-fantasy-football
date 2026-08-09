@@ -1,0 +1,29 @@
+services:
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: pipeline/Dockerfile
+    env_file: .env
+    volumes:
+      - data:/app/database
+      - exports:/app/exports
+      - output:/app/output
+    restart: "no"          # runs once on startup, exits cleanly
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - exports:/app/public/reports:ro   # dashboard reads reports as static files
+    depends_on:
+      - pipeline
+    restart: unless-stopped
+
+volumes:
+  data:       # SQLite database
+  exports:    # CSVs, JSONs, markdown reports
+  output:     # raw ESPN JSON dumps

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Node
+dashboard/node_modules/
+dashboard/dist/
+
+# Runtime data (mounted as volumes)
+database/
+output/
+exports/
+
+# Git / editor
+.git/
+.gitignore
+*.md
+.vscode/
+.idea/
+
+# Secrets (injected via env_file at runtime)
+.env

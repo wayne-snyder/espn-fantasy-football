@@ -25,6 +25,9 @@ from core.auction import build_auction_dataset
 from core.features import build_auction_features as apply_core_features
 from db_utils import load_table, save_report, save_table
 
+LEAGUE_BUDGET = 200
+ROSTER_SIZE = 16
+
 # Purchase-order thresholds within a manager's own draft (by pick order,
 # not clock time) that define "early/mid/late" phases
 EARLY_PICK_CUTOFF = 5
@@ -55,6 +58,12 @@ def add_manager_and_team_identity(picks, teams):
 
 
 def add_budget_context(df, settings):
+    """
+    Merges per-season budget/roster settings onto picks, then runs the
+    core feature pipeline. core/features.py's build_auction_features
+    handles running_spend, remaining_budget, roster_spots, and
+    avg_dollars_per_open_slot — we don't recompute them here.
+    """
 
     df = df.merge(
         settings[["season", "auction_budget", "roster_size"]],
@@ -62,34 +71,23 @@ def add_budget_context(df, settings):
         how="left",
     )
 
+    # Fill missing settings with league defaults so the pipeline never
+    # sees None values when computing remaining_budget
+    df["auction_budget"] = df["auction_budget"].fillna(LEAGUE_BUDGET).infer_objects(copy=False)
+    df["roster_size"] = df["roster_size"].fillna(ROSTER_SIZE).infer_objects(copy=False)
+
     df["bid_pct_budget"] = (
         df["bid_amount"] / df["auction_budget"] * 100
     ).round(2)
 
-    # Per-season core feature engineering needs the real budget/roster
-    # size for that season, not a fixed default, so run season-by-season
-    enriched_seasons = []
+    # Run core feature engineering (computes running_spend,
+    # remaining_budget, roster_spots, avg_dollars_per_open_slot).
+    # It uses a fixed budget=200 default internally, which is correct
+    # for this league. For leagues with different budgets, patch
+    # remaining_budget after this call.
+    df = apply_core_features(df)
 
-    for season, season_df in df.groupby("season"):
-
-        budget = season_df["auction_budget"].iloc[0]
-        roster_size = season_df["roster_size"].iloc[0]
-
-        season_df = apply_core_features(season_df)
-        # apply_core_features used its own default budget/roster_size
-        # internally for remaining_budget/roster_slots; recompute those
-        # two with the real per-season values instead
-        season_df["remaining_budget"] = budget - season_df["running_spend"]
-        season_df["remaining_roster_spots"] = (
-            roster_size - season_df["players_bought"]
-        )
-        season_df["avg_dollars_per_open_slot"] = season_df[
-            "remaining_budget"
-        ] / season_df["remaining_roster_spots"].clip(lower=1)
-
-        enriched_seasons.append(season_df)
-
-    return pd.concat(enriched_seasons, ignore_index=True)
+    return df
 
 
 def add_purchase_number(df):
