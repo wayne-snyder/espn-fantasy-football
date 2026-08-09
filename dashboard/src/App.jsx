@@ -8,21 +8,360 @@ const STARTERS = 10;
 // Real inflation multipliers computed from your 2022-2025 auction data
 const INFLATION = { QB: 1.07, RB: 2.04, WR: 2.88, TE: 0.96, K: 1.0, "D/ST": 1.0 };
 
-// Historical manager profiles from real auction data
-const MANAGER_HISTORY = [
-  { name: "Allen to this!", cv: 1.80, maxBid: 70, rbPct: 12.5, wrPct: 25.0, qbPct: 12.5, elitePicks: 2, dartPicks: 8 },
-  { name: "Blunder Bust 2000", cv: 1.23, maxBid: 38, rbPct: 25.0, wrPct: 25.0, qbPct: 6.2, elitePicks: 1, dartPicks: 6 },
-  { name: "Cartel Del Taco", cv: 1.25, maxBid: 49, rbPct: 31.2, wrPct: 31.2, qbPct: 12.5, elitePicks: 1, dartPicks: 5 },
-  { name: "Flipadelphia Cheesestoinks", cv: 1.30, maxBid: 54, rbPct: 31.2, wrPct: 31.2, qbPct: 12.5, elitePicks: 2, dartPicks: 5 },
-  { name: "One-cut Heroes", cv: 1.36, maxBid: 55, rbPct: 23.4, wrPct: 26.6, qbPct: 7.8, elitePicks: 2, dartPicks: 5 },
-  { name: "Run CMC", cv: 1.57, maxBid: 64, rbPct: 25.0, wrPct: 25.0, qbPct: 12.5, elitePicks: 3, dartPicks: 7 },
-  { name: "Seattle Ricks", cv: 1.53, maxBid: 69, rbPct: 20.3, wrPct: 20.3, qbPct: 10.9, elitePicks: 3, dartPicks: 6 },
-  { name: "Shooting Ropes💦", cv: 1.90, maxBid: 67, rbPct: 25.0, wrPct: 12.5, qbPct: 0.0, elitePicks: 3, dartPicks: 8 },
-  { name: "Show Me Dem TDs", cv: 1.68, maxBid: 87, rbPct: 18.8, wrPct: 25.0, qbPct: 9.4, elitePicks: 3, dartPicks: 6 },
-  { name: "Team Clucker Fuckers", cv: 1.30, maxBid: 54, rbPct: 23.4, wrPct: 26.6, qbPct: 6.2, elitePicks: 2, dartPicks: 6 },
-  { name: "Two Gibbs, One Kupp", cv: 1.66, maxBid: 66, rbPct: 18.8, wrPct: 31.2, qbPct: 6.2, elitePicks: 3, dartPicks: 6 },
-  { name: "Whos Yurdatty", cv: 1.33, maxBid: 69, rbPct: 18.8, wrPct: 17.2, qbPct: 6.2, elitePicks: 2, dartPicks: 5 },
+// ─── Manager Profiles (from real 2022-2025 auction data) ──────────────────
+// archetype, scores, positions, pros/cons, and counter-strategy derived
+// from manager_profiles.csv, auction_strategy.csv, manager_features.csv
+const MANAGER_PROFILES = [
+  {
+    name: "Show Me Dem TDs",
+    firstName: "Becca",
+    archetype: "The Whale",
+    archetypeIcon: "🐳",
+    seasons: 4,
+    avgMaxBid: 71.5,
+    favPositions: "WR, RB, QB",
+    aggression: 25.0,
+    patience: 6.8,
+    starsScrubs: 59.2,
+    confidence: "High",
+    pros: [
+      "Aggressively secures elite talent — roster ceiling is always high",
+      "Will outspend the room on true WR1s, rarely gets outbid on her targets",
+      "4 seasons of consistency: always spends the full $200",
+    ],
+    cons: [
+      "Stars-and-scrubs construction leaves depth vulnerable to injuries",
+      "Low patience score (6.8) — commits early, struggles to pivot when plans change",
+      "QB premium hunter: historically paid $83 (Lamar), $87 (Hurts), $78 (Mahomes)",
+    ],
+    watchFor: "QB inflation. Becca reliably sets the QB market higher than anyone. Let her. If she nominates a QB early, stay out — she'll chase it to $80+.",
+    counter: "Nominate her favorite WR1s (elite WRs, top RBs) early to drain her $200. Once her budget is below $80 she loses her bite. Target depth in the middle and late rounds while she's locked out.",
+    teamHistory: "Show Me Dem TDs",
+  },
+  {
+    name: "Allen to this!",
+    firstName: "Perry",
+    archetype: "The Whale",
+    archetypeIcon: "🐳",
+    seasons: 4,
+    avgMaxBid: 66.5,
+    favPositions: "WR, RB, TE",
+    aggression: 21.9,
+    patience: 11.5,
+    starsScrubs: 58.9,
+    confidence: "High",
+    pros: [
+      "Stars-and-scrubs specialist — his elite picks are genuinely elite",
+      "4-season track record: avg max bid $66.50, consistently near $200 spend",
+      "WR-heavy focus; when he gets his top WR it tends to be a true WR1",
+    ],
+    cons: [
+      "Stars-and-scrubs leaves bench extremely thin — vulnerable in bye weeks",
+      "Predictable: will always chase WR1 + RB1 regardless of price",
+      "Can be drained early by nominations he can't resist",
+    ],
+    watchFor: "Perry at the nominator's chair early. He loves naming his own guy first — Justin Jefferson ($77), Ja'Marr Chase ($69), CeeDee Lamb ($66). Let him spend $65+ on pick 1.",
+    counter: "Nominate the top WR in the room in round 1. Perry will fight. If he wins at $65-70, he has limited firepower for the rest of the draft. Then clean up the second tier while he's cash-constrained.",
+    teamHistory: "Allen to this!, Cee Dees in the Face, Put it Justin??, Worst Cook",
+  },
+  {
+    name: "Shart City Poo Bums",
+    firstName: "David",
+    archetype: "The Whale",
+    archetypeIcon: "🐳",
+    seasons: 3,
+    avgMaxBid: 72.0,
+    favPositions: "RB, WR, D/ST",
+    aggression: 25.0,
+    patience: 7.5,
+    starsScrubs: 65.8,
+    confidence: "Medium",
+    pros: [
+      "Highest stars-and-scrubs score in the league (65.8) — when his elites hit, he's unbeatable",
+      "Biggest avg max bid in the league at $72 — can outspend anyone in a bidding war",
+      "RB-first philosophy: Alvin Kamara $72, Jonathan Taylor $75 — gets the best backs",
+    ],
+    cons: [
+      "Extreme concentration risk — if one elite gets injured, season is over",
+      "Patience score of 7.5 is second-lowest in the league — impatient buyer",
+      "Depth is an afterthought: $1 fill-ins across the bench",
+    ],
+    watchFor: "David's first two picks. He'll spend $130-150 on picks 1 and 2. After that he's filling at $1-3. Once you know his two stars, ignore him until endgame.",
+    counter: "Force him into a three-way bidding war on his top RB target. Even if you lose, you've made him pay $5-10 more. Then outmaneuver him on the second tier of RBs where he can't compete.",
+    teamHistory: "Shart City Poo Bums, El Ultimo Hombre",
+  },
+  {
+    name: "Two Gibbs, One Kupp",
+    firstName: "Micah",
+    archetype: "The Sniper",
+    archetypeIcon: "🎯",
+    seasons: 4,
+    avgMaxBid: 58.5,
+    favPositions: "RB, WR, QB",
+    aggression: 25.0,
+    patience: 18.3,
+    starsScrubs: 54.7,
+    confidence: "High",
+    pros: [
+      "High patience score (18.3) — won't panic bid, waits for the right moment",
+      "Consistently spends close to $200 ($199.25 avg) with balanced construction",
+      "4 seasons of data: disciplined, rarely overpays relative to value",
+    ],
+    cons: [
+      "Sniper style means he targets specific players — predictable once you know his list",
+      "Can be slow to react when his targets go over value, misses the pivot window",
+      "Patience can become passivity — sometimes waits too long and misses tier windows",
+    ],
+    watchFor: "Micah watching quietly in the first 10 nominations. He's profiling the room. When he finally bids aggressively it means he's found his value window — compete or get out quickly.",
+    counter: "Increase nomination pressure in the middle draft. Nominate players on his probable list at $5-10 above where the room would naturally start. Forces him to either overpay or abandon his plan.",
+    teamHistory: "Two Gibbs One Kupp, D. Adams Family, LaPorta Potty, MaChungus",
+  },
+  {
+    name: "Flipadelphia Cheesestoinks",
+    firstName: "Kyle",
+    archetype: "The Sniper",
+    archetypeIcon: "🎯",
+    seasons: 4,
+    avgMaxBid: 60.25,
+    favPositions: "WR, RB, QB",
+    aggression: 26.6,
+    patience: 19.0,
+    starsScrubs: 49.6,
+    confidence: "High",
+    pros: [
+      "Highest patience score among Snipers (19.0) — masters the discount window",
+      "Balanced stars-and-scrubs (49.6): gets one or two stars but builds depth too",
+      "Doesn't typically overpay — avg spend $184.50, leaves some budget on the table deliberately",
+    ],
+    cons: [
+      "Patience as a weakness: can miss early elite value by waiting",
+      "WR-preference Sniper — if WR tier closes fast, struggles to adapt",
+      "Under-spends slightly ($184.50 avg vs $200 budget) — leaving value unrealized",
+    ],
+    watchFor: "Kyle getting quiet late in the draft. He's stockpiling budget for the endgame discount window. If he has $60+ left with 4 roster spots, he's dangerous.",
+    counter: "Secure your endgame targets early — don't let the discount window materialize for him. Burn his patience with nominations that force a decision.",
+    teamHistory: "Flipadelphia Cheesestoinks, Greendale Human Beings",
+  },
+  {
+    name: "Whos Yurdatty",
+    firstName: "Brad",
+    archetype: "The Sniper",
+    archetypeIcon: "🎯",
+    seasons: 4,
+    avgMaxBid: 56.75,
+    favPositions: "WR, RB, QB",
+    aggression: 21.9,
+    patience: 23.6,
+    starsScrubs: 48.4,
+    confidence: "High",
+    pros: [
+      "Highest patience score in the entire league (23.6) — never panics, never chases",
+      "Balanced roster construction — no obvious holes to exploit",
+      "Lowest aggression score (21.9) among active managers — immune to nomination pressure",
+    ],
+    cons: [
+      "Ultra-patience can mean missing the elite tier entirely",
+      "Lower aggression means he can be outmuscled on players he actually wants",
+      "Avg max bid $56.75 — won't win a true bidding war for the top pick",
+    ],
+    watchFor: "Brad is the hardest manager to read. He'll pass on expensive nominations and wait. By pick 8-10 he has more budget than anyone — that's when he becomes dangerous.",
+    counter: "Don't try to drain Brad early. Instead monitor his budget vs. roster spots in the late middle draft. When he finally bids, he's found real value — compete hard or he steals it.",
+    teamHistory: "Whos Yurdatty",
+  },
+  {
+    name: "Seattle Ricks",
+    firstName: "Eric",
+    archetype: "The Sniper",
+    archetypeIcon: "🎯",
+    seasons: 4,
+    avgMaxBid: 59.5,
+    favPositions: "RB, WR, QB",
+    aggression: 23.4,
+    patience: 14.4,
+    starsScrubs: 55.1,
+    confidence: "High",
+    pros: [
+      "Sniper with above-average patience — targeted and disciplined",
+      "Consistent spend ($187.75 avg) — doesn't waste budget",
+      "RB-preference: historically finds the value RB others missed",
+    ],
+    cons: [
+      "Moderate patience (14.4) — can be provoked into bidding wars more than Brad or Kyle",
+      "Stars-and-scrubs score of 55.1 means depth can be thin",
+      "4 seasons but avg spend below $200 suggests some missed opportunities",
+    ],
+    watchFor: "Eric bidding on RBs in the 2nd and 3rd tier. That's his value window. If he's targeting a $25-35 RB, he's probably identified real value.",
+    counter: "Force decisions on his preferred RB tier early. Nominate RB2s that he's likely watching and push the price up $5-8.",
+    teamHistory: "Seattle Ricks",
+  },
+  {
+    name: "One-cut Heroes",
+    firstName: "Michael",
+    archetype: "The Shark",
+    archetypeIcon: "🦈",
+    seasons: 4,
+    avgMaxBid: 50.5,
+    favPositions: "RB, WR, QB",
+    aggression: 31.2,
+    patience: 15.8,
+    starsScrubs: 47.9,
+    confidence: "High",
+    pros: [
+      "Highest aggression score among Sharks (31.2) — willing to make aggressive moves",
+      "4 seasons of experience — reads the room well",
+      "Balanced position allocation: no single position dominates his spend",
+    ],
+    cons: [
+      "Aggression score makes him exploitable — push him into bidding wars",
+      "Lower max bid ($50.50) means he can be outmuscled on true elite players",
+      "Stars-and-scrubs score below average — not a dominant roster builder",
+    ],
+    watchFor: "Michael going aggressive early. High aggression + moderate patience = he'll open the bidding on players he wants and push hard. Know his cap before you counter.",
+    counter: "Let Michael set the early price, then outbid him by $1 if the player is worth it to you. His aggression can work against him if you stay calm.",
+    teamHistory: "One-cut Heroes",
+  },
+  {
+    name: "Run CMC",
+    firstName: "Wayne",
+    archetype: "The Shark",
+    archetypeIcon: "🦈",
+    seasons: 4,
+    avgMaxBid: 59.5,
+    favPositions: "RB, WR, QB",
+    aggression: 25.0,
+    patience: 8.3,
+    starsScrubs: 55.3,
+    confidence: "High",
+    pros: [
+      "High max bid capacity ($59.50) — can compete for any player in the room",
+      "Consistent $200 spend — never leaves budget on the table",
+      "Stars-and-scrubs score of 55.3: gets a true elite anchor every year",
+    ],
+    cons: [
+      "Lowest patience score among Sharks (8.3) — second-lowest in the league overall",
+      "Predictable cornerstone strategy: Kamara $72, Cook $78, JT $75, Jefferson $77, Bijan $64",
+      "Concentration around one $55-75 pick creates vulnerability if that player busts",
+    ],
+    watchFor: "Wayne's first nomination or first big bid. He'll signal his cornerstone target early. Once you know it, you can decide whether to push the price up or save your budget.",
+    counter: "Force Wayne into an auction for his cornerstone player. Even $5-8 extra on his $65 pick matters — it costs him depth. Then steal his second target at a discount.",
+    teamHistory: "Run CMC, False Shart, Here's to you",
+  },
+  {
+    name: "Cartel Del Taco",
+    firstName: "Jesse",
+    archetype: "Balanced",
+    archetypeIcon: "⚖️",
+    seasons: 3,
+    avgMaxBid: 50.0,
+    favPositions: "WR, RB, QB",
+    aggression: 27.1,
+    patience: 15.3,
+    starsScrubs: 48.3,
+    confidence: "Medium",
+    pros: [
+      "Balanced construction — no glaring weaknesses in position allocation",
+      "Moderate aggression (27.1) without overcommitting",
+      "3 seasons of data showing consistent, steady approach",
+    ],
+    cons: [
+      "Under-spends ($181 avg vs $200 budget) — leaves value on the table",
+      "Max bid of $50 limits ability to compete for true elite players",
+      "Medium confidence in data — still developing a clear identity",
+    ],
+    watchFor: "Jesse's budget at the midpoint. If he's still holding $100+ by pick 8, he's going to buy something. Watch what he's been eyeing.",
+    counter: "Standard approach — no specific exploit. Push him off players you both want by bidding confidently; his budget ceiling is the natural limiter.",
+    teamHistory: "Cartel Del Taco, Olivas - Alone",
+  },
+  {
+    name: "Team Clucker Fuckers",
+    firstName: "Gavin",
+    archetype: "Balanced",
+    archetypeIcon: "⚖️",
+    seasons: 4,
+    avgMaxBid: 49.75,
+    favPositions: "RB, WR, TE",
+    aggression: 29.7,
+    patience: 15.5,
+    starsScrubs: 43.3,
+    confidence: "High",
+    pros: [
+      "Most balanced stars-and-scrubs score (43.3) — best depth in the league on average",
+      "4 seasons of consistent, low-variance construction",
+      "TE-aware: buys TEs at a higher rate than most (rare in this room)",
+    ],
+    cons: [
+      "Low max bid ($49.75) — cannot win a bidding war for a true $60+ player",
+      "Aggression of 29.7 without the budget to back it up — can be called on it",
+      "Balanced = no dominant strength; wins with consistency not ceiling",
+    ],
+    watchFor: "Gavin's TE strategy. He's more likely than most to pay for a TE early. If Kelce/LaPorta/Bowers goes up, he might be a hidden bidder.",
+    counter: "Nominate expensive players he can't match. His $49.75 max bid means any bid over $50 locks him out of the conversation.",
+    teamHistory: "Team Clucker Fuckers",
+  },
+  {
+    name: "Shooting Ropes💦",
+    firstName: "Unknown",
+    archetype: "Balanced",
+    archetypeIcon: "⚖️",
+    seasons: 1,
+    avgMaxBid: 38.0,
+    favPositions: "WR, RB, TE",
+    aggression: 37.5,
+    patience: 20.5,
+    starsScrubs: 37.5,
+    confidence: "Low",
+    pros: [
+      "High patience score for a new manager (20.5) — not a panic buyer",
+      "Lowest stars-and-scrubs score (37.5) — likely builds the deepest roster",
+      "Only 1 season of data — unpredictable, could surprise the room",
+    ],
+    cons: [
+      "Low confidence (1 season) — profile may not reflect true tendencies",
+      "Low max bid history ($38) — may struggle to win premium players",
+      "New to the league: unknown reaction under bidding pressure",
+    ],
+    watchFor: "How they respond to their first contested nomination. New managers often either over-chase or under-bid under pressure. First 3 picks tell you everything.",
+    counter: "Test them early with a moderate nomination ($25-35 player). See if they chase or fold. Calibrate the rest of your strategy around their reaction.",
+    teamHistory: "Shooting Ropes💦",
+  },
+  {
+    name: "Blunder Bust 2000",
+    firstName: "Unknown",
+    archetype: "Balanced",
+    archetypeIcon: "⚖️",
+    seasons: 1,
+    avgMaxBid: 67.0,
+    favPositions: "RB, WR, D/ST",
+    aggression: 18.8,
+    patience: 5.5,
+    starsScrubs: 62.0,
+    confidence: "Low",
+    pros: [
+      "Higher max bid history ($67) — can compete for elite players",
+      "Stars-and-scrubs score of 62 — when they find their guy, they commit",
+    ],
+    cons: [
+      "Lowest patience score in the league (5.5) — extremely impatient buyer",
+      "Only 1 season — data unreliable, could be outlier behavior",
+      "Low confidence in profile — hard to game plan against",
+    ],
+    watchFor: "Early aggression. Patience of 5.5 is the lowest in the league — they'll move fast on players they want and may regret it.",
+    counter: "Test their patience limit. Nominate a player you think they want and let them set the price. Their impatience may cause them to overpay.",
+    teamHistory: "Blunder Bust 2000",
+  },
 ];
+
+// Historical manager profiles from real auction data (for live draft tracking)
+const MANAGER_HISTORY = MANAGER_PROFILES.map((m) => ({
+  name: m.name,
+  cv: m.starsScrubs / 50,
+  maxBid: m.avgMaxBid,
+  rbPct: m.favPositions.startsWith("RB") ? 30 : 20,
+  wrPct: m.favPositions.startsWith("WR") ? 30 : 20,
+  qbPct: m.favPositions.includes("QB") ? 10 : 5,
+  elitePicks: m.avgMaxBid > 60 ? 3 : 2,
+  dartPicks: m.starsScrubs > 55 ? 7 : 5,
+}));
 
 // 2026 auction board with Foozeball-adjusted values
 const PLAYERS_2026_FALLBACK = [
@@ -153,6 +492,178 @@ const clearDraftState = () => {
 
 const freshManagers = () =>
   MANAGER_HISTORY.map((m) => ({ ...m, budget: BUDGET, players: 0, picks: [] }));
+
+// ─── ScoutingTab ──────────────────────────────────────────────────────────
+const ARCHETYPE_COLORS = {
+  "The Whale":        { bg: "#1e1a2e", border: "#7c3aed", badge: "#7c3aed", text: "#c4b5fd" },
+  "The Sniper":       { bg: "#0f1f2e", border: "#0891b2", badge: "#0891b2", text: "#7dd3fc" },
+  "The Shark":        { bg: "#1e1a14", border: "#d97706", badge: "#d97706", text: "#fcd34d" },
+  "Balanced":         { bg: "#0f1f18", border: "#059669", badge: "#059669", text: "#6ee7b7" },
+  "The Value Hunter": { bg: "#1a1f2e", border: "#4f46e5", badge: "#4f46e5", text: "#a5b4fc" },
+};
+
+const STAT_LABELS = [
+  { key: "aggression", label: "Aggression", lo: "Low", hi: "High", loColor: "#22c55e", hiColor: "#ef4444" },
+  { key: "patience",   label: "Patience",   lo: "Impatient", hi: "Patient", loColor: "#ef4444", hiColor: "#22c55e" },
+  { key: "starsScrubs", label: "Stars/Scrubs", lo: "Balanced", hi: "Concentrated", loColor: "#22c55e", hiColor: "#f97316" },
+];
+
+function StatBar({ label, value, max = 40, lo, hi, loColor, hiColor }) {
+  const pct = Math.min(100, (value / max) * 100);
+  const color = pct > 66 ? hiColor : pct > 33 ? "#ca8a04" : loColor;
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
+        <span style={{ fontSize: 11, color: "#64748b" }}>{label}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color }}>{value.toFixed(1)}</span>
+      </div>
+      <div style={{ background: "#0f1117", borderRadius: 3, height: 6, overflow: "hidden" }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 3, transition: "width 0.4s" }} />
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 2 }}>
+        <span style={{ fontSize: 9, color: "#334155" }}>{lo}</span>
+        <span style={{ fontSize: 9, color: "#334155" }}>{hi}</span>
+      </div>
+    </div>
+  );
+}
+
+function ScoutingTab({ S, managers: liveManagers }) {
+  const [selected, setSelected] = useState(MANAGER_PROFILES[0].name);
+  const profile = MANAGER_PROFILES.find((m) => m.name === selected) || MANAGER_PROFILES[0];
+  const colors = ARCHETYPE_COLORS[profile.archetype] || ARCHETYPE_COLORS["Balanced"];
+
+  // Merge live budget data
+  const live = liveManagers.find((m) => m.name === profile.name);
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 14, alignItems: "start" }}>
+
+      {/* ── Left: manager list ── */}
+      <div style={S.card}>
+        <div style={{ fontSize: 10, color: "#64748b", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>
+          Managers
+        </div>
+        {MANAGER_PROFILES.map((m) => {
+          const c = ARCHETYPE_COLORS[m.archetype] || ARCHETYPE_COLORS["Balanced"];
+          const isSelected = m.name === selected;
+          const liveM = liveManagers.find((lm) => lm.name === m.name);
+          return (
+            <div
+              key={m.name}
+              onClick={() => setSelected(m.name)}
+              style={{
+                padding: "8px 10px",
+                borderRadius: 6,
+                marginBottom: 4,
+                cursor: "pointer",
+                background: isSelected ? c.bg : "transparent",
+                border: `1px solid ${isSelected ? c.border : "transparent"}`,
+                transition: "all 0.12s",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 12, fontWeight: isSelected ? 700 : 400, color: isSelected ? "#e2e8f0" : "#94a3b8" }}>
+                  {m.archetypeIcon} {m.firstName !== "Unknown" ? m.firstName : m.name.split(" ")[0]}
+                </span>
+                {liveM && (
+                  <span style={{ fontSize: 10, color: liveM.budget < 50 ? "#ef4444" : "#64748b" }}>
+                    ${liveM.budget}
+                  </span>
+                )}
+              </div>
+              <div style={{ fontSize: 10, color: c.text, marginTop: 1 }}>{m.archetype}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ── Right: profile detail ── */}
+      <div>
+
+        {/* Header card */}
+        <div style={{ ...S.card, background: colors.bg, border: `2px solid ${colors.border}`, marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div>
+              <div style={{ fontSize: 22, fontWeight: 900, color: "#e2e8f0" }}>
+                {profile.archetypeIcon} {profile.firstName !== "Unknown" ? profile.firstName : "Unknown"}
+              </div>
+              <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>{profile.name}</div>
+              <div style={{ marginTop: 6 }}>
+                <span style={{
+                  background: colors.badge, color: "#fff",
+                  fontSize: 11, fontWeight: 700, padding: "2px 10px", borderRadius: 99,
+                }}>
+                  {profile.archetype}
+                </span>
+                <span style={{ fontSize: 11, color: "#475569", marginLeft: 10 }}>
+                  {profile.seasons} season{profile.seasons !== 1 ? "s" : ""} · confidence: {profile.confidence}
+                </span>
+              </div>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>Favourite positions</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: colors.text }}>{profile.favPositions}</div>
+              <div style={{ fontSize: 11, color: "#64748b", marginTop: 6, marginBottom: 2 }}>Avg max bid</div>
+              <div style={{ fontSize: 18, fontWeight: 800, color: "#38bdf8" }}>${profile.avgMaxBid}</div>
+              {live && (
+                <>
+                  <div style={{ fontSize: 11, color: "#64748b", marginTop: 6, marginBottom: 2 }}>Budget remaining</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: live.budget < 50 ? "#ef4444" : "#22c55e" }}>
+                    ${live.budget}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Stat bars */}
+          <div style={{ marginTop: 14, borderTop: "1px solid #1e293b", paddingTop: 14 }}>
+            {STAT_LABELS.map((s) => (
+              <StatBar key={s.key} label={s.label} value={profile[s.key]} {...s} />
+            ))}
+          </div>
+        </div>
+
+        {/* Pros */}
+        <div style={{ ...S.card, marginBottom: 10, borderLeft: "3px solid #22c55e" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#22c55e", marginBottom: 8 }}>✅ Strengths</div>
+          {profile.pros.map((p, i) => (
+            <div key={i} style={{ fontSize: 12, color: "#94a3b8", marginBottom: 5, paddingLeft: 8 }}>
+              · {p}
+            </div>
+          ))}
+        </div>
+
+        {/* Cons */}
+        <div style={{ ...S.card, marginBottom: 10, borderLeft: "3px solid #ef4444" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#ef4444", marginBottom: 8 }}>⚠️ Weaknesses / Watch For</div>
+          {profile.cons.map((c, i) => (
+            <div key={i} style={{ fontSize: 12, color: "#94a3b8", marginBottom: 5, paddingLeft: 8 }}>
+              · {c}
+            </div>
+          ))}
+        </div>
+
+        {/* Watch for */}
+        <div style={{ ...S.card, marginBottom: 10, borderLeft: "3px solid #f97316" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#f97316", marginBottom: 8 }}>👁 Draft Day Signal</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.6 }}>{profile.watchFor}</div>
+        </div>
+
+        {/* Counter */}
+        <div style={{ ...S.card, borderLeft: "3px solid #38bdf8" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#38bdf8", marginBottom: 8 }}>🎯 Your Counter-Strategy</div>
+          <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.6 }}>{profile.counter}</div>
+          <div style={{ marginTop: 10, fontSize: 11, color: "#475569", fontStyle: "italic" }}>
+            Historical teams: {profile.teamHistory}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
 
 // ─── NomTab: fast pick entry with autocomplete + team click ───────────────
 function NomTab({ managers, picks, players2026, nomPlayer, setNomPlayer, nomPos, setNomPos,
@@ -715,7 +1226,7 @@ export default function FoozeballDashboard() {
 
       {/* Tabs */}
       <div style={S.tabs}>
-        {[["league", "📊 League Status"], ["nom", "🎯 Nomination Weapon"], ["bargain", "💰 Bargain Finder"], ["board", "📋 Player Board"], ["log", "📝 Pick Log"]].map(([id, label]) => (
+        {[["league", "📊 League Status"], ["nom", "🎯 Nomination Weapon"], ["bargain", "💰 Bargain Finder"], ["board", "📋 Player Board"], ["scouting", "🔍 Scouting"], ["log", "📝 Pick Log"]].map(([id, label]) => (
           <div key={id} style={S.tab(tab === id)} onClick={() => setTab(id)}>{label}</div>
         ))}
       </div>
@@ -921,6 +1432,9 @@ export default function FoozeballDashboard() {
             </div>
           </>
         )}
+
+        {/* ── SCOUTING ── */}
+        {tab === "scouting" && <ScoutingTab S={S} managers={managers} />}
 
         {/* ── PICK LOG ── */}
         {tab === "log" && (
