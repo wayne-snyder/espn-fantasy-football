@@ -490,6 +490,25 @@ const clearDraftState = () => {
   } catch { /* empty */ }
 };
 
+// Watch list persists independently of the draft (survives a draft reset)
+const WATCHLIST_KEY = "foozeball_watchlist_2026";
+const WATCH_LIMIT = 4;
+
+const loadWatchlist = () => {
+  try {
+    const saved = localStorage.getItem(WATCHLIST_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveWatchlist = (watchlist) => {
+  try {
+    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+  } catch { /* empty */ }
+};
+
 const freshManagers = () =>
   MANAGER_HISTORY.map((m) => ({ ...m, budget: BUDGET, players: 0, picks: [] }));
 
@@ -665,6 +684,185 @@ function ScoutingTab({ S, managers: liveManagers }) {
   );
 }
 
+// ─── WatchlistPanel: track 3-4 players per position to keep an eye on ─────
+function WatchlistPanel({ players2026, picks, watchlist, setWatchlist, onSelectPlayer, S }) {
+  const [pos, setPos] = useState("RB");
+  const [query, setQuery] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const posList = watchlist[pos] || [];
+  const atLimit = posList.length >= WATCH_LIMIT;
+  const totalWatched = Object.values(watchlist).reduce((sum, list) => sum + (list?.length || 0), 0);
+
+  const suggestions = query.length >= 1
+    ? players2026.filter(
+        (p) =>
+          p.pos === pos &&
+          p.player.toLowerCase().includes(query.toLowerCase()) &&
+          !posList.includes(p.player)
+      ).slice(0, 6)
+    : [];
+
+  const addPlayer = (name) => {
+    setWatchlist((prev) => {
+      const list = prev[pos] || [];
+      if (list.includes(name) || list.length >= WATCH_LIMIT) return prev;
+      return { ...prev, [pos]: [...list, name] };
+    });
+    setQuery("");
+    setShowSuggestions(false);
+  };
+
+  const removePlayer = (removePos, name) => {
+    setWatchlist((prev) => ({
+      ...prev,
+      [removePos]: (prev[removePos] || []).filter((n) => n !== name),
+    }));
+  };
+
+  return (
+    <div style={{ ...S.card, position: "sticky", top: 60 }}>
+      <div style={S.h2}>👀 Watch List</div>
+
+      {/* Position tabs */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 10 }}>
+        {["QB", "RB", "WR", "TE", "K", "D/ST"].map((p) => {
+          const count = (watchlist[p] || []).length;
+          const active = pos === p;
+          return (
+            <div
+              key={p}
+              onClick={() => setPos(p)}
+              style={{
+                padding: "4px 9px",
+                borderRadius: 6,
+                fontSize: 11,
+                fontWeight: 700,
+                cursor: "pointer",
+                background: active ? posBg[p] : "#0f1117",
+                color: active ? "#fff" : "#64748b",
+                border: `1px solid ${active ? posBg[p] : "#1e293b"}`,
+              }}
+            >
+              {p}{count > 0 ? ` ${count}` : ""}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Add player input */}
+      <div style={{ position: "relative", marginBottom: 10 }}>
+        <input
+          style={{ ...S.input, width: "100%" }}
+          placeholder={atLimit ? `Max ${WATCH_LIMIT} reached` : `Add ${pos}...`}
+          value={query}
+          disabled={atLimit}
+          autoComplete="off"
+          onChange={(e) => { setQuery(e.target.value); setShowSuggestions(true); }}
+          onFocus={() => setShowSuggestions(true)}
+          onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+        />
+        {showSuggestions && suggestions.length > 0 && (
+          <div style={{
+            position: "absolute", top: "100%", left: 0, right: 0, zIndex: 200,
+            background: "#1e293b", border: "1px solid #334155", borderRadius: 6,
+            marginTop: 2, overflow: "hidden", boxShadow: "0 8px 24px #00000088",
+          }}>
+            {suggestions.map((p) => (
+              <div
+                key={p.player}
+                onMouseDown={() => addPlayer(p.player)}
+                style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                  padding: "7px 10px", cursor: "pointer", borderBottom: "1px solid #1e293b",
+                  fontSize: 12,
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.background = "#0f172a"}
+                onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+              >
+                <span style={{ color: "#e2e8f0" }}>{p.player}</span>
+                <span style={{ color: "#38bdf8", fontWeight: 700 }}>${p.val}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Every watched player, all positions at once */}
+      {totalWatched === 0 ? (
+        <div style={{ fontSize: 12, color: "#475569", textAlign: "center", padding: "10px 0" }}>
+          Nobody on your watch list yet.
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {["QB", "RB", "WR", "TE", "K", "D/ST"].map((p) => {
+            const list = watchlist[p] || [];
+            if (list.length === 0) return null;
+            return (
+              <div key={p}>
+                <div style={{
+                  display: "flex", alignItems: "center", gap: 6, marginBottom: 5,
+                }}>
+                  <span style={{
+                    background: posBg[p] || "#334155", color: "#fff",
+                    fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 4,
+                  }}>{p}</span>
+                  <span style={{ fontSize: 10, color: "#64748b" }}>{list.length}/{WATCH_LIMIT}</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {list.map((name) => {
+                    const info = players2026.find((pl) => pl.player === name);
+                    const drafted = picks.find((pk) => pk.player === name);
+                    return (
+                      <div
+                        key={name}
+                        onClick={() => { if (!drafted && info) onSelectPlayer(info); }}
+                        style={{
+                          background: drafted ? "#1c1010" : "#0f1117",
+                          border: `1px solid ${drafted ? "#7f1d1d" : "#1e293b"}`,
+                          borderRadius: 6,
+                          padding: "7px 9px",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          cursor: drafted ? "default" : "pointer",
+                        }}
+                      >
+                        <div>
+                          <div style={{
+                            fontSize: 12, fontWeight: 700,
+                            color: drafted ? "#6b2121" : "#cbd5e1",
+                            textDecoration: drafted ? "line-through" : "none",
+                          }}>
+                            {name}
+                          </div>
+                          <div style={{ fontSize: 10, color: "#64748b" }}>
+                            {info?.nfl ?? ""}{drafted ? ` · drafted by ${drafted.team} ($${drafted.price})` : ""}
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          {info && <span style={{ color: "#38bdf8", fontWeight: 700, fontSize: 12 }}>${info.val}</span>}
+                          <span
+                            onClick={(e) => { e.stopPropagation(); removePlayer(p, name); }}
+                            style={{ color: "#64748b", cursor: "pointer", fontSize: 13, padding: "0 2px" }}
+                            title="Remove from watch list"
+                          >
+                            ✕
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── NomTab: fast pick entry with autocomplete + team click ───────────────
 function NomTab({ managers, picks, players2026, nomPlayer, setNomPlayer, nomPos, setNomPos,
                   nomBid, setNomBid, nomWinner, setNomWinner, recordPick,
@@ -761,11 +959,11 @@ function NomTab({ managers, picks, players2026, nomPlayer, setNomPlayer, nomPos,
           </div>
 
           {/* Price */}
-          <div style={{ width: 90 }}>
+          <div style={{ width: 110, flexShrink: 0 }}>
             <label style={S.label}>Final price</label>
             <input
               id="nom-bid-input"
-              style={{ ...S.input, minWidth: 0 }}
+              style={{ ...S.input, minWidth: 0, width: "100%", boxSizing: "border-box" }}
               type="number"
               placeholder="$"
               value={nomBid}
@@ -918,6 +1116,7 @@ export default function FoozeballDashboard() {
   // Re-running the pipeline updates values without a dashboard rebuild.
   const [players2026, setPlayers2026] = useState(PLAYERS_2026_FALLBACK);
   const [playersReady, setPlayersReady] = useState(false);
+  const [playersSource, setPlayersSource] = useState("fallback"); // "live" | "fallback"
 
   useEffect(() => {
     fetch("/reports/auction_board_2026.json")
@@ -930,10 +1129,13 @@ export default function FoozeballDashboard() {
           std: p.std_value ?? p.std ?? 1,
           val: p.foozeball_value ?? p.val ?? 1,
         })).filter(p => p.player && p.pos);
-        if (normalised.length > 0) setPlayers2026(normalised);
+        if (normalised.length > 0) {
+          setPlayers2026(normalised);
+          setPlayersSource("live");
+        }
         setPlayersReady(true);
       })
-      .catch(() => setPlayersReady(true)); // use fallback silently
+      .catch(() => setPlayersReady(true)); // playersSource stays "fallback"
   }, []);
 
   // Initialise from localStorage if a saved draft exists
@@ -949,6 +1151,12 @@ export default function FoozeballDashboard() {
   const [nomPos, setNomPos] = useState("RB");
   const [nomBid, setNomBid] = useState("");
   const [nomWinner, setNomWinner] = useState("");
+
+  // Watch list — players to keep an eye on, grouped by position
+  const [watchlist, setWatchlist] = useState(() => loadWatchlist());
+  useEffect(() => {
+    saveWatchlist(watchlist);
+  }, [watchlist]);
 
   // Persist to localStorage whenever managers or picks change
   useEffect(() => {
@@ -1203,10 +1411,20 @@ export default function FoozeballDashboard() {
             </span>
           )}
           {playersReady && players2026.length > 0 && (
-            <span style={{ fontSize: 11, color: "#22c55e", fontWeight: 600 }}>
-              ✓ {players2026.length} players loaded
-            </span>
+            playersSource === "live" ? (
+              <span style={{ fontSize: 11, color: "#22c55e", fontWeight: 600 }}>
+                ✓ {players2026.length} players loaded
+              </span>
+            ) : (
+              <span
+                style={{ fontSize: 11, color: "#fbbf24", fontWeight: 600 }}
+                title="Couldn't reach /reports/auction_board_2026.json — showing a small built-in fallback list instead of the live pipeline output."
+              >
+                ⚠ {players2026.length} players (fallback data — pipeline board unreachable)
+              </span>
+            )
           )}
+          {saveStatus === "saved" && (
             <span style={{ fontSize: 11, color: "#22c55e", fontWeight: 600 }}>
               ✓ Saved
             </span>
@@ -1301,23 +1519,37 @@ export default function FoozeballDashboard() {
 
         {/* ── NOMINATION WEAPON ── */}
         {tab === "nom" && (
-          <NomTab
-            managers={managers}
-            picks={picks}
-            players2026={players2026}
-            nomPlayer={nomPlayer}
-            setNomPlayer={setNomPlayer}
-            nomPos={nomPos}
-            setNomPos={setNomPos}
-            nomBid={nomBid}
-            setNomBid={setNomBid}
-            nomWinner={nomWinner}
-            setNomWinner={setNomWinner}
-            recordPick={recordPick}
-            nomAnalysis={nomAnalysis}
-            maxBid={maxBid}
-            S={S}
-          />
+          <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <NomTab
+                managers={managers}
+                picks={picks}
+                players2026={players2026}
+                nomPlayer={nomPlayer}
+                setNomPlayer={setNomPlayer}
+                nomPos={nomPos}
+                setNomPos={setNomPos}
+                nomBid={nomBid}
+                setNomBid={setNomBid}
+                nomWinner={nomWinner}
+                setNomWinner={setNomWinner}
+                recordPick={recordPick}
+                nomAnalysis={nomAnalysis}
+                maxBid={maxBid}
+                S={S}
+              />
+            </div>
+            <div style={{ flex: "0 0 260px", minWidth: 220 }}>
+              <WatchlistPanel
+                players2026={players2026}
+                picks={picks}
+                watchlist={watchlist}
+                setWatchlist={setWatchlist}
+                onSelectPlayer={(p) => { setNomPlayer(p.player); setNomPos(p.pos); }}
+                S={S}
+              />
+            </div>
+          </div>
         )}
 
         {/* ── BARGAIN FINDER ── */}

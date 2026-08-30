@@ -1,9 +1,10 @@
 """
 2026 Auction Board — Foozeball-adjusted player values.
 
-Takes standard 2026 PPR auction values (embedded below, refresh by
-running with --fetch to pull latest FantasyPros consensus) and applies
-your league's historical inflation multipliers from inflation_model.py.
+Takes the live ESPN auction values fetch_players.py pulled for the
+full player pool (falling back to a small embedded list if that
+didn't run) and applies your league's historical inflation multipliers
+from inflation_model.py.
 
 Outputs:
   auction_board_2026.csv     - full ranked board with Foozeball prices
@@ -23,10 +24,9 @@ NUM_TEAMS = 12
 ROSTER_SIZE = 16
 
 # -----------------------------------------------------------------------
-# 2026 standard PPR auction values — late August redraft baseline.
-# Source: FantasyPros consensus / ESPN average auction values, adjusted
-# for the 1QB/2RB/2WR/1TE/2FLEX/K/DST format.
-# Update these each August before the draft.
+# Fallback only — used when fetch_players.py hasn't produced
+# exports/player_pool_2026.csv (e.g. ESPN unreachable). The real board
+# is built from live ESPN auction values via load_player_pool() below.
 # -----------------------------------------------------------------------
 STANDARD_PLAYERS_2026 = [
     # QB
@@ -110,6 +110,45 @@ STANDARD_PLAYERS_2026 = [
     {"player": "Dallas Cowboys D/ST", "position": "D/ST", "nfl_team": "DAL", "std_value": 3},
     {"player": "Baltimore Ravens D/ST", "position": "D/ST", "nfl_team": "BAL", "std_value": 3},
 ]
+
+
+def load_player_pool():
+    """
+    Loads the live player pool fetch_players.py pulled from ESPN — every
+    fantasy-relevant player ESPN tracks, with a real current average
+    auction value, instead of the ~75-name STANDARD_PLAYERS_2026 list
+    above. Falls back to that embedded list if the fetch hasn't run or
+    came back empty, so the board still builds.
+    """
+    pool_path = os.path.join(
+        os.path.dirname(__file__), "..", "exports", "player_pool_2026.csv"
+    )
+
+    if not os.path.exists(pool_path):
+        print(
+            "  Warning: exports/player_pool_2026.csv not found. Run "
+            "fetch_players.py first. Falling back to the embedded "
+            f"{len(STANDARD_PLAYERS_2026)}-player list."
+        )
+        return pd.DataFrame(STANDARD_PLAYERS_2026)
+
+    pool = pd.read_csv(pool_path)
+    pool = pool[pool["espn_auction_value"].fillna(0) > 0].copy()
+
+    if pool.empty:
+        print(
+            "  Warning: player_pool_2026.csv had no valued players. "
+            "Falling back to the embedded list."
+        )
+        return pd.DataFrame(STANDARD_PLAYERS_2026)
+
+    pool["std_value"] = (
+        pool["espn_auction_value"].round().clip(lower=1).astype(int)
+    )
+
+    return pool[["player", "position", "nfl_team", "std_value"]].reset_index(
+        drop=True
+    )
 
 
 def apply_inflation(players_df, inflation_by_position):
@@ -275,7 +314,7 @@ def main():
              "avg_multiplier": [1.0] * 6}
         )
 
-    players = pd.DataFrame(STANDARD_PLAYERS_2026)
+    players = load_player_pool()
     players = apply_inflation(players, inflation)
     players = add_tier_labels(players)
     players = add_position_rank(players)

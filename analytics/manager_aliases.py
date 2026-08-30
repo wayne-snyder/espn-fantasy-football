@@ -54,5 +54,5 @@ MANAGER_ALIASES = {
     "{B61A326A-20D9-4ECC-AD14-FD043471A8F4}": "Unknown",
 
     # Blunder Bust 2000 (2025 only — new manager)
-    "{EB4B0726-9D8A-4827-8AD7-BDB440E89192}": "Unknown",
+    "{EB4B0726-9D8A-4827-8AD7-BDB440E89192}": "Glenn",
 }

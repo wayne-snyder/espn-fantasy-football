@@ -1,0 +1,76 @@
+player,position,nfl_team,std_value,inflation_mult,foozeball_value,max_bid,dollar_premium,tier_label,pos_rank,overall_rank
+Ja'Marr Chase,WR,CIN,60,5.97,76,82,16,WR Elite,1,1
+Bijan Robinson,RB,ATL,58,3.78,72,80,14,RB Elite,1,2
+CeeDee Lamb,WR,DAL,56,5.97,72,80,16,WR Elite,2,3
+Justin Jefferson,WR,MIN,54,5.97,70,78,16,WR Elite,3,4
+Jahmyr Gibbs,RB,DET,54,3.78,68,76,14,RB Elite,2,5
+Christian McCaffrey,RB,SF,50,3.78,64,71,14,RB Elite,3,6
+Puka Nacua,WR,LAR,42,5.97,58,64,16,WR Elite,4,7
+Breece Hall,RB,NYJ,42,3.78,56,62,14,RB Elite,4,8
+A.J. Brown,WR,PHI,40,5.97,56,62,16,WR Elite,5,9
+De'Von Achane,RB,MIA,40,3.78,54,60,14,RB1,5,10
+Amon-Ra St. Brown,WR,DET,38,5.97,54,60,16,WR1,6,11
+Saquon Barkley,RB,PHI,38,3.78,52,58,14,RB1,6,12
+Tyreek Hill,WR,MIA,36,5.97,52,58,16,WR1,7,13
+Stefon Diggs,WR,HOU,30,5.97,46,51,16,WR1,8,14
+Josh Allen,QB,BUF,38,1.33,45,50,7,QB1 Solid,1,15
+Josh Jacobs,RB,GB,30,3.78,44,49,14,RB1,7,16
+Davante Adams,WR,NYJ,28,5.97,44,49,16,WR1,9,17
+Lamar Jackson,QB,BAL,35,1.33,42,47,7,QB1 Solid,2,18
+Jonathan Taylor,RB,IND,28,3.78,42,47,14,RB1,8,19
+DeVonta Smith,WR,PHI,24,5.97,40,44,16,WR1,10,20
+Nico Collins,WR,HOU,24,5.97,40,44,16,WR1,11,21
+Rashee Rice,WR,KC,22,5.97,38,42,16,WR1,12,22
+Jalen Hurts,QB,PHI,30,1.33,37,41,7,QB1 Solid,3,23
+Rachaad White,RB,TB,22,3.78,36,40,14,RB1,9,24
+Kyren Williams,RB,LAR,22,3.78,36,40,14,RB1,10,25
+Patrick Mahomes,QB,KC,28,1.33,35,39,7,QB1 Solid,4,26
+Michael Pittman Jr.,WR,IND,18,5.97,34,38,16,WR2,13,27
+Drake London,WR,ATL,18,5.97,34,38,16,WR2,14,28
+Tony Pollard,RB,TEN,18,3.78,32,35,14,RB2,11,29
+Keenan Allen,WR,CHI,16,5.97,32,35,16,WR2,15,30
+Chris Olave,WR,NO,16,5.97,32,35,16,WR2,16,31
+Jaylen Waddle,WR,MIA,16,5.97,32,35,16,WR2,17,32
+Joe Mixon,RB,HOU,16,3.78,30,33,14,RB2,12,33
+Sam LaPorta,TE,DET,28,1.51,30,33,2,TE Elite,1,34
+Zay Flowers,WR,BAL,14,5.97,30,33,16,WR2,18,35
+Joe Burrow,QB,CIN,22,1.33,29,32,7,QB Streaming,5,36
+James Conner,RB,ARI,14,3.78,28,31,14,RB2,13,37
+Derrick Henry,RB,BAL,14,3.78,28,31,14,RB2,14,38
+Isiah Pacheco,RB,KC,14,3.78,28,31,14,RB2,15,39
+Trey McBride,TE,ARI,26,1.51,28,31,2,TE1,2,40
+Courtland Sutton,WR,DEN,12,5.97,28,31,16,WR2,19,41
+Tee Higgins,WR,CIN,12,5.97,28,31,16,WR2,20,42
+Terry McLaurin,WR,WAS,12,5.97,28,31,16,WR2,21,43
+Jayden Daniels,QB,WAS,20,1.33,27,30,7,QB Streaming,6,44
+Brock Bowers,TE,LV,24,1.51,26,29,2,TE1,3,45
+Tank Dell,WR,HOU,10,5.97,26,29,16,WR2,22,46
+Mark Andrews,TE,BAL,22,1.51,24,26,2,TE1,4,47
+Caleb Williams,QB,CHI,16,1.33,23,25,7,QB Streaming,7,48
+Austin Ekeler,RB,FA,8,3.78,22,24,14,RB2,16,49
+Najee Harris,RB,PIT,8,3.78,22,24,14,RB2,17,50
+George Kittle,TE,SF,20,1.51,22,24,2,TE1,5,51
+Brandin Cooks,WR,DAL,6,5.97,22,24,16,WR2,23,52
+Calvin Ridley,WR,TEN,6,5.97,22,24,16,WR2,24,53
+Drake Maye,QB,NE,14,1.33,21,23,7,QB Streaming,8,54
+Jaleel McLaughlin,RB,DEN,6,3.78,20,22,14,RB2,18,55
+Tyjae Spears,RB,TEN,6,3.78,20,22,14,RB2,19,56
+Travis Kelce,TE,KC,18,1.51,20,22,2,TE1,6,57
+Zach Charbonnet,RB,SEA,5,3.78,19,21,14,RB3/Handcuff,20,58
+Sam Darnold,QB,MIN,10,1.33,17,19,7,QB Streaming,9,59
+Kyler Murray,QB,ARI,10,1.33,17,19,7,QB Streaming,10,60
+Anthony Richardson,QB,IND,9,1.33,16,17,7,QB Streaming,11,61
+Tua Tagovailoa,QB,MIA,8,1.33,15,16,7,QB Streaming,12,62
+T.J. Hockenson,TE,MIN,12,1.51,14,15,2,TE Streaming,7,63
+David Njoku,TE,CLE,10,1.51,12,13,2,TE Streaming,8,64
+Dalton Kincaid,TE,BUF,8,1.51,10,11,2,TE Streaming,9,65
+Jake Ferguson,TE,DAL,7,1.51,9,10,2,TE Streaming,10,66
+Cole Kmet,TE,CHI,6,1.51,8,8,2,TE Streaming,11,67
+Pat Freiermuth,TE,PIT,5,1.51,7,7,2,TE Streaming,12,68
+Kansas City Chiefs D/ST,D/ST,KC,4,0.97,4,4,0,D/ST,1,69
+San Francisco 49ers D/ST,D/ST,SF,4,0.97,4,4,0,D/ST,2,70
+Justin Tucker,K,BAL,2,3.2,4,4,2,K,1,71
+Harrison Butker,K,KC,2,3.2,4,4,2,K,2,72
+Dallas Cowboys D/ST,D/ST,DAL,3,0.97,3,3,0,D/ST,3,73
+Baltimore Ravens D/ST,D/ST,BAL,3,0.97,3,3,0,D/ST,4,74
+Evan McPherson,K,CIN,1,3.2,3,3,2,K,3,75

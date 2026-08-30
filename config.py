@@ -17,6 +17,10 @@ LEAGUE_ID = 119210          # Replace with your league id
 START_YEAR = 2022
 END_YEAR = 2025
 
+# Upcoming season's live player pool (auction board), separate from the
+# historical draft range above.
+CURRENT_SEASON = 2026
+
 SWID = os.environ.get("SWID")
 ESPN_S2 = os.environ.get("ESPN_S2")
 

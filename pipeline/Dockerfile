@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the full project
-COPY config.py export.py storage.py ./
+COPY config.py export.py fetch_players.py storage.py ./
 COPY api/ ./api/
 COPY analytics/ ./analytics/
 
@@ -24,6 +24,8 @@ RUN mkdir -p database exports/reports output
 CMD ["sh", "-c", "\
   echo '=== Running export.py ===' && \
   python export.py && \
+  echo '=== Fetching live ESPN player pool ===' && \
+  python fetch_players.py && \
   echo '=== Running analytics ===' && \
   cd analytics && python run_all.py && \
   echo '=== Pipeline complete ===' \

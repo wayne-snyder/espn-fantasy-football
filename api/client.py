@@ -1,3 +1,5 @@
+import json
+
 import requests
 
 from config import ESPN_S2
@@ -37,6 +39,43 @@ class ESPNClient:
             ["mBoxscore", "mMatchupScore"],
             extra_params=[("scoringPeriodId", scoring_period_id)],
         )
+
+    def get_players(self, season: int, league_id: int, limit: int = 3000):
+        """
+        The full player pool ESPN tracks for the season (kona_player_info
+        view) — every fantasy-relevant player, not just ones rostered in
+        your league. Each entry nests the actual player under "player",
+        alongside live ownership data (average auction value, percent
+        owned, ADP).
+
+        The endpoint is still scoped under a league URL even though the
+        data itself isn't league-specific; ESPN defaults to a small page
+        size, so the x-fantasy-filter header requests up to `limit` sorted
+        by ownership.
+        """
+        url = (
+            f"{self.BASE_URL}/seasons/{season}/segments/0/leagues/{league_id}"
+        )
+
+        headers = {
+            "x-fantasy-filter": json.dumps({
+                "players": {
+                    "limit": limit,
+                    "sortPercOwned": {"sortAsc": False, "sortPriority": 1},
+                }
+            })
+        }
+
+        response = self.session.get(
+            url,
+            params=[("view", "kona_player_info")],
+            headers=headers,
+            timeout=REQUEST_TIMEOUT,
+        )
+
+        response.raise_for_status()
+
+        return response.json().get("players", [])
 
     def get(self, season: int, league_id: int, views, extra_params=None):
 
